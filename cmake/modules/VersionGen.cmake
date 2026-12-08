@@ -15,6 +15,7 @@ macro (VERSION_GEN _version _version_file _default_version)
         endif (NOT (${_version_strs0} STREQUAL ""))
     elseif (EXISTS "${PROJECT_SOURCE_DIR}/.git")
         execute_process (COMMAND git describe --match "v[0-9]*" --abbrev=4 HEAD
+                         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
                          RESULT_VARIABLE _git_result
                          OUTPUT_VARIABLE _git_vn
                          ERROR_QUIET
@@ -25,12 +26,14 @@ macro (VERSION_GEN _version _version_file _default_version)
             # branch
             if (_git_vn MATCHES "^v0[.]1[.]0")
                 execute_process (COMMAND git merge-base v${_default_version} HEAD
+                                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
                                  OUTPUT_VARIABLE _merge_base
                                  ERROR_QUIET
                                  OUTPUT_STRIP_TRAILING_WHITESPACE)
                 #message (STATUS "Merge base: ${_merge_base}")
 
                 execute_process (COMMAND git rev-list ${_merge_base}..HEAD
+                                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
                                  OUTPUT_VARIABLE _rev_list
                                  ERROR_QUIET)
                 string (REGEX MATCHALL "[^\n]*\n" _rev_list_lines "${_rev_list}")
@@ -38,6 +41,7 @@ macro (VERSION_GEN _version _version_file _default_version)
                 list (LENGTH _rev_list_lines _vn1)
 
                 execute_process (COMMAND git rev-list --max-count=1 --abbrev-commit --abbrev=4 HEAD
+                                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
                                  OUTPUT_VARIABLE _vn2
                                  ERROR_QUIET
                                  OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -46,8 +50,10 @@ macro (VERSION_GEN _version _version_file _default_version)
             endif (_git_vn MATCHES "^v0[.]1[.]0")
 
             # Append -dirty if there are local changes
-            execute_process (COMMAND git update-index -q --refresh)
+            execute_process (COMMAND git update-index -q --refresh
+                             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
             execute_process (COMMAND git diff-index --name-only HEAD --
+                             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
                              OUTPUT_VARIABLE _git_vn_dirty)
             if (_git_vn_dirty)
                 set (_git_vn "${_git_vn}-dirty")
