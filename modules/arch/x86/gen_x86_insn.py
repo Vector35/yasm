@@ -354,7 +354,7 @@ class GroupForm(object):
 
         # Build instruction info structure initializer
         return "{ "+ ", ".join([gas_flags or "0",
-                                "|".join(self.misc_flags) or "0",
+                                "|".join(sorted(self.misc_flags)) or "0",
                                 cpus_str[0],
                                 cpus_str[1],
                                 cpus_str[2],
@@ -492,7 +492,7 @@ class Insn(object):
                            mods_str[0],
                            mods_str[1],
                            mods_str[2],
-                           "|".join(self.misc_flags or []) or "0",
+                           "|".join(sorted(self.misc_flags or [])) or "0",
                            cpus_str[0],
                            cpus_str[1],
                            cpus_str[2]])
